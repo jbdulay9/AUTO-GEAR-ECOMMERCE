@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,26 +9,139 @@
 </head>
 <body>
 <main class="container">
+
+    <!-- ADMIN LOGIN -->
     <section id="login-panel" class="narrow">
         <h1>AUTO GEAR Admin</h1>
+
         <form id="login-form">
-            <label>Username<input name="username" required></label>
-            <label>Password<input name="password" type="password" required></label>
+            <label>
+                Username
+                <input name="username" required>
+            </label>
+
+            <label>
+                Password
+                <input name="password" type="password" required>
+            </label>
+
             <p id="login-message" class="message"></p>
+
             <button type="submit">Log In</button>
         </form>
     </section>
 
+    <!-- ADMIN DASHBOARD -->
     <section id="admin-panel" hidden>
+
         <div class="admin-heading">
-            <h1>Customer Orders</h1>
-            <div><button id="refresh-orders" type="button" class="secondary">Refresh</button> <button id="logout" type="button" class="secondary">Log Out</button></div>
+            <h1>Admin Dashboard</h1>
+
+            <div>
+                <button id="refresh-orders" type="button" class="secondary">
+                    Refresh
+                </button>
+
+                <button id="logout" type="button" class="secondary">
+                    Log Out
+                </button>
+            </div>
         </div>
+
         <p id="admin-message" class="message"></p>
-        <div id="orders-list"></div>
+
+        <!-- PRODUCT INVENTORY -->
+        <section>
+            <h2>Product Inventory</h2>
+
+            <p>View available products and their current prices and stock.</p>
+
+            <button id="refresh-inventory" type="button" class="secondary">
+                Refresh Inventory
+            </button>
+
+            <div id="inventory-list"></div>
+        </section>
+
+        <!-- RESTOCK PRODUCT -->
+        <section>
+            <h2>Restock Product</h2>
+
+            <form id="restock-form">
+
+                <label>
+                    Select Product
+                    <select id="restock-product" name="product_id" required>
+                        <option value="">Select a product</option>
+                    </select>
+                </label>
+
+                <label>
+                    Additional Stock Quantity
+                    <input
+                        type="number"
+                        id="restock-quantity"
+                        name="quantity"
+                        min="1"
+                        step="1"
+                        placeholder="Enter quantity to add"
+                        required
+                    >
+                </label>
+
+                <p id="restock-message" class="message"></p>
+
+                <button type="submit">Restock Product</button>
+
+            </form>
+        </section>
+
+        <!-- EDIT PRODUCT PRICE -->
+        <section>
+            <h2>Edit Product Price</h2>
+
+            <form id="price-form">
+
+                <label>
+                    Select Product
+                    <select id="price-product" name="product_id" required>
+                        <option value="">Select a product</option>
+                    </select>
+                </label>
+
+                <label>
+                    New Price (₱)
+                    <input
+                        type="number"
+                        id="new-price"
+                        name="price"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter new price"
+                        required
+                    >
+                </label>
+
+                <p id="price-message" class="message"></p>
+
+                <button type="submit">Update Price</button>
+
+            </form>
+        </section>
+
+        <!-- CUSTOMER ORDERS -->
+        <section>
+            <h2>Customer Orders</h2>
+
+            <div id="orders-list"></div>
+        </section>
+
     </section>
+
 </main>
+
 <script src="js/app.js"></script>
 <script src="js/admin.js"></script>
+
 </body>
 </html>

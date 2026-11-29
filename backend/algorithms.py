@@ -24,14 +24,12 @@ def merge_sort(items, key):
 
 
 def binary_search_prefix(sorted_items, search_text):
-    # The list must already be sorted alphabetically by product name.
     search_text = search_text.lower()
 
     low = 0
     high = len(sorted_items) - 1
     first_match = -1
 
-    # Find the first product whose name starts with the search text.
     while low <= high:
         middle = (low + high) // 2
         name = sorted_items[middle]["product_name"].lower()
