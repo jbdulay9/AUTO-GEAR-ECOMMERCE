@@ -1,0 +1,5 @@
+backend/.venv/
+backend/__pycache__/
+backend/*.pyc
+backend/local_config.py
+backend/uploads/
