@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     total_amount DECIMAL(10,2) NOT NULL,
     order_status VARCHAR(30) DEFAULT 'Pending Verification',
+    rejection_reason TEXT NULL,
     FOREIGN KEY (customer_id)
         REFERENCES customers(customer_id)
 );
