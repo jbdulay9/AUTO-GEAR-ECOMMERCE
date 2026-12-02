@@ -1,4 +1,3 @@
-
 import json
 import secrets
 from http.server import HTTPServer, SimpleHTTPRequestHandler

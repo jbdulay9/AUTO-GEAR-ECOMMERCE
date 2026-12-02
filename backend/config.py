@@ -11,5 +11,5 @@ DB_CONFIG = {
     "host": "localhost",
     "user": "root",
     "password": "",
-    "database": "autogear_db"
+    "database": "auto_gear_db"
 }
