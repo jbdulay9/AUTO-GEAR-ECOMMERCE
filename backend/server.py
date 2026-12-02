@@ -614,6 +614,7 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
                     pass
 
     # GET ADMIN ORDERS
+        # GET ADMIN ORDERS
     def get_admin_orders(self):
         connection = None
 
@@ -623,6 +624,7 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
 
             cursor.execute("""
                 SELECT o.order_id, o.order_date, o.total_amount, o.order_status,
+                       o.rejection_reason,
                        c.customer_name, c.customer_email, c.customer_phone,
                        c.delivery_address, p.gcash_reference, p.amount_paid,
                        p.payment_status
@@ -698,6 +700,7 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
 
             cursor.execute("""
                 SELECT o.order_id, o.total_amount, o.order_status,
+                       o.rejection_reason,
                        c.customer_email, p.amount_paid, p.payment_status
                 FROM orders o
                 JOIN customers c ON o.customer_id = c.customer_id
@@ -722,6 +725,7 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
             """, (order_id,))
 
             order["items"] = cursor.fetchall()
+
             order.pop("customer_email", None)
             order["order_number"] = order_number
 
@@ -751,11 +755,23 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
     # APPROVE OR REJECT ORDER
     def update_order_status(self, path):
         connection = None
+        cursor = None
 
         try:
             order_id = int(path.split("/")[-2])
             data = self.read_json()
+
             status = data.get("status")
+            reason_category = data.get("reason_category", "").strip()
+            rejection_reason = data.get("rejection_reason", "").strip()
+
+            allowed_reasons = [
+                "Outside Delivery Coverage",
+                "Payment Verification Failed",
+                "Invalid Customer Information",
+                "Product Unavailable",
+                "Other"
+            ]
 
             if status not in ["Approved", "Rejected"]:
                 self.send_json(400, {
@@ -764,13 +780,34 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
                 })
                 return
 
+            if status == "Rejected":
+
+                if reason_category not in allowed_reasons:
+                    self.send_json(400, {
+                        "success": False,
+                        "error": "Choose a valid rejection reason."
+                    })
+                    return
+
+                if not rejection_reason:
+                    self.send_json(400, {
+                        "success": False,
+                        "error": "Please provide an explanation for the customer."
+                    })
+                    return
+
             connection = get_connection()
             connection.start_transaction()
 
             cursor = connection.cursor(dictionary=True)
 
             cursor.execute(
-                "SELECT order_status FROM orders WHERE order_id = %s FOR UPDATE",
+                """
+                SELECT order_status
+                FROM orders
+                WHERE order_id = %s
+                FOR UPDATE
+                """,
                 (order_id,)
             )
 
@@ -783,8 +820,13 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
                 raise ValueError("This order has already been reviewed.")
 
             if status == "Rejected":
+
                 cursor.execute(
-                    "SELECT product_id, quantity FROM order_items WHERE order_id = %s",
+                    """
+                    SELECT product_id, quantity
+                    FROM order_items
+                    WHERE order_id = %s
+                    """,
                     (order_id,)
                 )
 
@@ -792,22 +834,46 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
 
                 for item in items:
                     cursor.execute(
-                        "UPDATE products SET stock = stock + %s WHERE product_id = %s",
+                        """
+                        UPDATE products
+                        SET stock = stock + %s
+                        WHERE product_id = %s
+                        """,
                         (item["quantity"], item["product_id"])
                     )
 
-            cursor.execute(
-                "UPDATE orders SET order_status = %s WHERE order_id = %s",
-                (status, order_id)
-            )
+                cursor.execute(
+                    """
+                    UPDATE orders
+                    SET order_status = %s,
+                        rejection_reason = %s
+                    WHERE order_id = %s
+                    """,
+                    (status, rejection_reason, order_id)
+                )
+
+            else:
+
+                cursor.execute(
+                    """
+                    UPDATE orders
+                    SET order_status = %s,
+                        rejection_reason = NULL
+                    WHERE order_id = %s
+                    """,
+                    (status, order_id)
+                )
 
             cursor.execute(
-                "UPDATE payments SET payment_status = %s WHERE order_id = %s",
+                """
+                UPDATE payments
+                SET payment_status = %s
+                WHERE order_id = %s
+                """,
                 (status, order_id)
             )
 
             connection.commit()
-            cursor.close()
 
             self.send_json(200, {
                 "success": True,
@@ -833,6 +899,12 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
             })
 
         finally:
+            if cursor:
+                try:
+                    cursor.close()
+                except Exception:
+                    pass
+
             if connection:
                 try:
                     if connection.is_connected():
