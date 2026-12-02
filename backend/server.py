@@ -1,5 +1,6 @@
 import json
 import secrets
+import time
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
 from urllib.parse import urlparse, parse_qs
@@ -134,13 +135,29 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
             search = params.get("search", [""])[0].strip()
             sort = params.get("sort", ["name"])[0]
 
+            
             if search:
+                start_time = time.perf_counter()
+
                 sorted_names = merge_sort(
                     products,
                     key=lambda item: item["product_name"].lower()
                 )
 
+                merge_sort_time = time.perf_counter() - start_time
+
+                start_time = time.perf_counter()
+
                 products = binary_search_prefix(sorted_names, search)
+
+                binary_search_time = time.perf_counter() - start_time
+
+                print(f"Merge Sort Execution Time: {merge_sort_time:.8f} seconds")
+                print(f"Binary Search Execution Time: {binary_search_time:.8f} seconds")
+
+
+            
+            start_time = time.perf_counter()
 
             if sort == "price-low":
                 products = merge_sort(
@@ -159,6 +176,10 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
                     products,
                     key=lambda item: item["product_name"].lower()
                 )
+
+            sorting_time = time.perf_counter() - start_time
+
+            print(f"Product Sorting Execution Time: {sorting_time:.8f} seconds")
 
             self.send_json(200, {
                 "success": True,
