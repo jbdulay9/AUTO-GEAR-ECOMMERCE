@@ -8,8 +8,8 @@ from config import HOST, PORT, FRONTEND_DIR, ADMIN_USERNAME, ADMIN_PASSWORD
 from db import get_connection
 from algorithms import merge_sort, binary_search_prefix
 from doubly_linked_list import DoublyLinkedList
+from order_queue import OrderQueue
 
-# Admin sessions stay active while this Python server is running.
 admin_sessions = set()
 
 
@@ -589,6 +589,22 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
                 "error": str(error)
             })
 
+        except MemoryError as error:
+            self.rollback_safely(connection)
+
+            print("Memory Error:", error)
+
+            self.send_json(503, {
+                "success": False,
+                "error": (
+                    "The system currently has insufficient memory "
+                    "to process your order. Please try again later. "
+                    "If you have already sent your GCash payment, "
+                    "contact 09276693439 and provide your GCash reference number. "
+                    "Please do not pay again until your transaction is checked."
+                )
+            })
+
         except Exception as error:
             self.rollback_safely(connection)
 
@@ -636,7 +652,39 @@ class AutoGearHandler(SimpleHTTPRequestHandler):
 
             orders = cursor.fetchall()
 
+            # BUILD THE PENDING ORDER VERIFICATION QUEUE
+            order_queue = OrderQueue()
+
+            # Collect orders that are awaiting verification.
+            pending_orders = [
+                order for order in orders
+                if order["order_status"] == "Pending Verification"
+            ]
+
+            # Reverse the pending orders so the oldest enters first.
+            pending_orders.reverse()
+
+            # Add pending orders to the FIFO Queue.
+            for order in pending_orders:
+                order_queue.enqueue(order)
+
+            # Retrieve pending orders in FIFO order.
+            queued_pending_orders = []
+
+            while not order_queue.is_empty():
+                queued_pending_orders.append(order_queue.dequeue())
+
+            # Keep previously reviewed orders after pending orders.
+            other_orders = [
+                order for order in orders
+                if order["order_status"] != "Pending Verification"
+            ]
+
+            # Display pending orders first, followed by reviewed orders.
+            orders = queued_pending_orders + other_orders
+
             for order in orders:
+                
                 cursor.execute("""
                     SELECT p.product_name, oi.quantity, oi.unit_price
                     FROM order_items oi
