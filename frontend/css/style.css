@@ -199,3 +199,68 @@ th, td {
         margin-top: 14px;
     }
 }
+
+
+/* CONTACT SECTION */
+.contact-section {
+    margin-top: 35px;
+    padding: 30px;
+    background: #202020;
+    border: 1px solid #333333;
+    border-radius: 8px;
+}
+
+.contact-section h2 {
+    color: #ff7900;
+    margin-top: 0;
+}
+
+.contact-description {
+    color: #cccccc;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.contact-card {
+    background: #151515;
+    border: 1px solid #383838;
+    border-left: 3px solid #ff7900;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+.contact-card h3 {
+    color: #ff7900;
+    margin-top: 0;
+}
+
+.contact-card p {
+    color: #cccccc;
+    line-height: 1.6;
+}
+
+.contact-card a {
+    color: #ff7900;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.contact-card a:hover {
+    color: #ff9633;
+    text-decoration: underline;
+}
+
+/* FOOTER */
+.site-footer {
+    background: #080808;
+    border-top: 3px solid #ff7900;
+    padding: 20px;
+    margin-top: 40px;
+    text-align: center;
+    color: #aaaaaa;
+}
